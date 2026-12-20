@@ -1,0 +1,43 @@
+name: CI
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+  # tagpr dispatches this for its release PR (PRs made with GITHUB_TOKEN fire no pull_request event).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (JDK ${{ matrix.java }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # The library targets Java 8, so test on every LTS from 8 up.
+        java: [ '8', '11', '17', '21', '25' ]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # JDK the tests run on (surefire forks it through -Dtest.jvm).
+      - name: Set up JDK ${{ matrix.java }} for tests
+        id: test-jdk
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      # JDK that runs Maven (checkstyle/spotbugs need a recent JDK). Installed last so it becomes JAVA_HOME.
+      - name: Set up JDK 21 for Maven
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - run: mvn -B verify "-Dtest.jvm=${{ steps.test-jdk.outputs.path }}/bin/java"

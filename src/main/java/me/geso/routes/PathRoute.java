@@ -90,4 +90,10 @@ class PathRoute<T> {
 		return path;
 	}
 
+	@Override
+	public String toString() {
+		return "PathRoute [path=" + path + ", pattern=" + pattern
+				+ ", destination=" + destination + "]";
+	}
+
 }
