@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Detectors added to SpotBugs after the original FindBugs 3.0 setup.
+  Fixing them would change the public API (returned/stored collections,
+  WebRouter serialization), so they are excluded rather than "fixed".
+-->
+<FindBugsFilter>
+	<Match>
+		<Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,CT_CONSTRUCTOR_THROW,MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR,THROWS_METHOD_THROWS_RUNTIMEEXCEPTION,SE_BAD_FIELD" />
+	</Match>
+</FindBugsFilter>

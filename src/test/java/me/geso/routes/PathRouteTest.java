@@ -73,4 +73,23 @@ public class PathRouteTest {
 		boolean matched = route.match("/123", captured);
 		assertFalse(matched);
 	}
+	@Test
+	public void testCaptureMultiplePlaceholders() {
+		// https://github.com/tokuhirom/routes/issues/1
+		PathRoute<String> route = new PathRoute<>("/foo/{bar}/{baz}", "Detail");
+		LinkedHashMap<String, String> captured = new LinkedHashMap<>();
+		assertTrue(route.match("/foo/hello/world", captured));
+		assertThat(captured,
+				is(K.<String, String> map("bar", "hello", "baz", "world")));
+		assertFalse(route.match("/foo/hello", new LinkedHashMap<String, String>()));
+	}
+
+	@Test
+	public void testToString() {
+		// https://github.com/tokuhirom/routes/issues/2
+		PathRoute<String> route = new PathRoute<>("/{id}", "Detail");
+		assertEquals("PathRoute [path=/{id}, pattern=/(?<id>[a-zA-Z0-9._-]+), destination=Detail]",
+				route.toString());
+	}
+
 }
